@@ -15,7 +15,7 @@ Quoridorn Web APIのドキュメントです。
 |Name|Authentication|
 |In|header|
 
-### /v1/token/server
+### /v1/token
 
 #### GET
 ##### Summary:
@@ -26,18 +26,18 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| serverPassword | query | サーバーパスワード（`/config/server.yaml`の`webApiPassword`の値） | Yes | string |
+| Authorization | header | サーバーパスワード（`/config/server.yaml`の`webApiPassword`の値） | Yes | string (serverPassword) |
 
 ##### Responses
 
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | [TokenGetResponse](#tokengetresponse) |
-| 400 | Requires "serverPassword" as a property of the query.（クエリパラメータとして`serverPassword`が必要です） |  |
-| 401 | Wrong server password.（サーバーパスワードが間違っています） |  |
-| 500 | Verify process fatal error.（パスワード照合処理で致命的なエラーが発生しました） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | サーバーパスワードが違います `Wrong server password.` |  |
+| 500 | パスワード照合処理で致命的なエラーが発生しています `Verify process fatal error.` |  |
 
-### /v1/token/room/{roomNo}
+### /v1/rooms/{roomNo}/token
 
 #### GET
 ##### Summary:
@@ -48,19 +48,18 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | サーバー情報アクセス用トークン（`/v1/token/server`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: サーバー情報アクセス用トークン（`/v1/token`で発行しておいたもの）<br> {roomPassword}: 部屋に入室した際に入力したユーザーパスワード<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6/your room password | Yes | string (Bearer {token}/{roomPassword}) |
 | roomNo | path | 部屋番号 | Yes | integer |
-| roomPassword | query | 部屋パスワード | Yes | string |
 
 ##### Responses
 
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | [TokenGetResponse](#tokengetresponse) |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です）<br>Requires "roomPassword" as a property of the query.（クエリパラメータとして`roomPassword`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different types token. Need Server Token.（サーバー情報用トークンを指定してください）<br>Wrong password.（パスワードが間違っています） |  |
-| 406 | User not found.（ユーザーIDに対応するユーザー情報が存在しません） |  |
-| 500 | Verify process fatal error.（パスワード照合処理で致命的なエラーが発生しました） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの種類が違います（サーバー情報用トークンを指定してください） `Different types token. Need server Token.`<br> パスワードが違います `Wrong password.` |  |
+| 406 | 部屋番号に対応する部屋情報が存在しません `Room not found.` |  |
+| 500 | パスワード照合処理で致命的なエラーが発生しています `Verify process fatal error.` |  |
 
 ##### Security
 
@@ -68,7 +67,7 @@ Quoridorn Web APIのドキュメントです。
 | --- | --- |
 | token_auth | |
 
-### /v1/token/user/{userId}
+### /v1/rooms/{roomNo}/users/{userId}/token
 
 #### GET
 ##### Summary:
@@ -79,20 +78,19 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | 部屋情報アクセス用トークン（`/v1/token/room`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: 部屋情報アクセス用トークン（`/v1/rooms/{roomNo}/token`で発行しておいたもの）<br> {userPassword}: 部屋に入室した際に入力したユーザーパスワード<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6/your user password | Yes | string (Bearer {token}/{userPassword}) |
+| roomNo | path | 部屋番号 | Yes | integer |
 | userId | path | ユーザーID | Yes | string (uuid) |
-| roomNo | query | 部屋番号 | Yes | integer |
-| userPassword | query | ユーザーパスワード（入室時に設定したもの） | Yes | string |
 
 ##### Responses
 
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | [TokenGetResponse](#tokengetresponse) |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です）<br>Requires "userPassword" as a property of the query.（クエリパラメータとして`userPassword`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different token target.（トークンの対象が違います）<br>Different types token. Need Room Token.（部屋情報用トークンを指定してください）<br>Wrong password.（パスワードが間違っています） |  |
-| 406 | User not found.（ユーザーIDに対応するユーザー情報が存在しません） |  |
-| 500 | Verify process fatal error.（パスワード照合処理で致命的なエラーが発生しました） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの対象が違います `Different token target.`<br> トークンの種類が違います（部屋情報用トークンを指定してください） `Different types token. Need room Token.`<br> パスワードが違います `Wrong password.` |  |
+| 406 | ユーザーIDに対応するユーザー情報が存在しません `User not found.` |  |
+| 500 | パスワード照合処理で致命的なエラーが発生しています `Verify process fatal error.` |  |
 
 ##### Security
 
@@ -111,15 +109,15 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | サーバー情報アクセス用トークン（`/v1/token/server`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: サーバー情報アクセス用トークン（`/v1/token`で発行しておいたもの）<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer {token}) |
 
 ##### Responses
 
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | object |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different types token. Need Server Token.（サーバー情報用トークンを指定してください） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの種類が違います（サーバー情報用トークンを指定してください） `Different types token. Need server Token.` |  |
 
 ##### Security
 
@@ -142,7 +140,7 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | 部屋情報アクセス用トークン（`/v1/token/room`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: 部屋情報アクセス用トークン（`/v1/rooms/{roomNo}/token`で発行しておいたもの）<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer {token}) |
 | roomNo | path | 部屋番号 | Yes | integer |
 
 ##### Responses
@@ -150,9 +148,9 @@ Quoridorn Web APIのドキュメントです。
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | object |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different token target.（トークンの対象が違います）<br>Different types token. Need Room Token.（部屋情報用トークンを指定してください） |  |
-| 406 | Room not found.（部屋番号に対応する部屋情報が存在しません） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの対象が違います `Different token target.`<br> トークンの種類が違います（部屋情報用トークンを指定してください） `Different types token. Need room Token.` |  |
+| 406 | 部屋番号に対応する部屋情報が存在しません `Room not found.` |  |
 
 ##### Security
 
@@ -175,7 +173,7 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | 部屋情報アクセス用トークン（`/v1/token/room`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: 部屋情報アクセス用トークン（`/v1/rooms/{roomNo}/token`で発行しておいたもの）<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer {token}) |
 | roomNo | path | 部屋番号 | Yes | integer |
 
 ##### Responses
@@ -183,9 +181,9 @@ Quoridorn Web APIのドキュメントです。
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | object |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different token target.（トークンの対象が違います）<br>Different types token. Need Room Token.（部屋情報用トークンを指定してください） |  |
-| 406 | Room not found.（部屋番号に対応する部屋情報が存在しません）<br>User not found.（ユーザーIDに対応するユーザー情報が存在しません） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの対象が違います `Different token target.`<br> トークンの種類が違います（部屋情報用トークンを指定してください） `Different types token. Need room Token.` |  |
+| 406 | 部屋番号に対応する部屋情報が存在しません `Room not found.` |  |
 
 ##### Security
 
@@ -208,7 +206,7 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | ユーザー情報アクセス用トークン（`/v1/token/user`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: ユーザー情報アクセス用トークン（`/v1/rooms/{roomNo}/users/{userId}/token`で発行しておいたもの）<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer {token}) |
 | roomNo | path | 部屋番号 | Yes | integer |
 | userId | path | ユーザーID | Yes | string (uuid) |
 
@@ -217,9 +215,9 @@ Quoridorn Web APIのドキュメントです。
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | object |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different token target.（トークンの対象が違います）<br>Different types token. Need User Token.（ユーザー情報用トークンを指定してください） |  |
-| 406 | Room not found.（部屋番号に対応する部屋情報が存在しません）<br>User not found.（ユーザーIDに対応するユーザー情報が存在しません） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの対象が違います `Different token target.`<br> トークンの種類が違います（ユーザー情報用トークンを指定してください） `Different types token. Need user Token.` |  |
+| 406 | 部屋番号に対応する部屋情報が存在しません `Room not found.`<br> ユーザーIDに対応するユーザー情報が存在しません `User not found.` |  |
 
 ##### Security
 
@@ -242,7 +240,7 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Located in | Description | Required | Schema |
 | ---- | ---------- | ----------- | -------- | ---- |
-| Authorization | header | 部屋情報アクセス用トークン（`/v1/token/room`で発行しておいたもの）<br>設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer) |
+| Authorization | header | {token}: 部屋情報アクセス用トークン（`/v1/rooms/{roomNo}/token`で発行しておいたもの）<br> 設定値の例) Bearer 3fa85f64-5717-4562-b3fc-2c963f66afa6 | Yes | string (Bearer {token}) |
 | roomNo | path | 部屋番号 | Yes | integer |
 | body | body |  | No | [ChatPostRequestBody](#chatpostrequestbody) |
 
@@ -251,9 +249,9 @@ Quoridorn Web APIのドキュメントです。
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | 成功 | object |
-| 400 | Requires "Authorization" as a property of the header.（リクエストヘッダーとして`Authorization`が必要です） |  |
-| 401 | Invalid token.（トークンが無効です）<br>Expired token.（トークンの有効期限が切れています）<br>Different token target.（トークンの対象が違います）<br>Different types token. Need Room Token.（部屋情報用トークンを指定してください） |  |
-| 406 | Room not found.（部屋番号に対応する部屋情報が存在しません）<br>User not found.（ユーザーIDに対応するユーザー情報が存在しません） |  |
+| 400 | パラメータが不足しています |  |
+| 401 | トークンが無効です `Invalid token.`<br> トークンが有効期限切れです `Expired token.`<br> トークンの対象が違います `Different token target.`<br> トークンの種類が違います（部屋情報用トークンを指定してください） `Different types token. Need room Token.` |  |
+| 406 | 部屋番号に対応する部屋情報が存在しません `Room not found.`<br> ユーザーIDに対応するユーザー情報が存在しません `User not found.` |  |
 
 ##### Security
 
@@ -290,5 +288,5 @@ Quoridorn Web APIのドキュメントです。
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| userId | string (uuid) |  | No |
-| text | string |  | No |
+| userId | string (uuid) |  | Yes |
+| text | string |  | Yes |
